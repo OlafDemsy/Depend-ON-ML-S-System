@@ -1,0 +1,241 @@
+/* 核心设计系统 2.0: 高级拟物化 + 极简苹果白 + 动态光效 */
+:root {
+  /* 基础底色 */
+  --bg-color: #F5F5F7; /* 经典的苹果产品展示背景 */
+  --panel-bg: rgba(255, 255, 255, 0.75); /* 高透亮白毛玻璃 */
+  --glass-border: rgba(255, 255, 255, 0.6); 
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.04); 
+  
+  /* 品牌色系 - 更加灵动 */
+  --primary-neon: #007AFF; 
+  --primary-gradient: linear-gradient(135deg, #007AFF, #00C7BE);
+  --secondary-neon: #34C759;
+  --secondary-gradient: linear-gradient(135deg, #34C759, #30D158);
+  --warning-neon: #FF9500;
+  --danger-neon: #FF3B30;
+  --danger-gradient: linear-gradient(135deg, #FF3B30, #FF453A);
+  
+  /* 文字与层级 */
+  --text-primary: #1d1d1f; 
+  --text-secondary: #86868b;
+  --text-tertiary: #a1a1a6;
+  --sidebar-width: 280px;
+  
+  /* 物理惯性曲线 */
+  --ease-damping: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --radius-xl: 32px;
+  --radius-lg: 24px;
+  --radius-md: 16px;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Myriad Set Pro", "SF Pro Icons", "Apple Legacy Chevron", "Helvetica Neue", "Helvetica", "Arial", sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  overflow-x: hidden;
+  letter-spacing: -0.015em;
+}
+
+/* --- 全局惯性反馈 --- */
+button, a, .glass, .stats-card, .el-menu-item {
+  transition: all 0.5s var(--ease-damping) !important;
+}
+
+/* --- 增强毛玻璃 (Glassmorphism) --- */
+.glass {
+  background: var(--panel-bg);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--glass-shadow);
+}
+
+.glass:hover {
+  box-shadow: 0 12px 48px rgba(0,0,0,0.06);
+}
+
+/* --- 核心布局结构 --- */
+.app-container {
+  display: flex;
+  min-height: 100vh;
+  background-color: var(--bg-color);
+}
+
+.sidebar-fixed {
+  width: var(--sidebar-width);
+  height: 100vh;
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: rgba(251, 251, 253, 0.8);
+  backdrop-filter: blur(20px);
+  border-right: 1px solid rgba(0,0,0,0.04);
+  display: flex;
+  flex-direction: column;
+}
+
+.main-content {
+  flex: 1;
+  padding: 48px 64px;
+  max-width: 1680px;
+  margin: 0 auto;
+}
+
+/* --- 统计卡片体系 --- */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.stats-card {
+  padding: 24px;
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 160px;
+  position: relative;
+  overflow: hidden;
+}
+
+.stats-card.primary {
+  background: var(--primary-gradient);
+  color: white;
+  border: none;
+}
+
+.stats-card.primary::after {
+  content: '';
+  position: absolute;
+  top: -20%;
+  right: -10%;
+  width: 150px;
+  height: 150px;
+  background: rgba(255,255,255,0.1);
+  filter: blur(40px);
+  border-radius: 50%;
+}
+
+.card-icon-box {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+}
+
+.stats-card.primary .card-icon-box {
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(10px);
+  color: white;
+}
+
+.stats-card .label { font-size: 0.85rem; font-weight: 500; color: var(--text-secondary); margin-bottom: 8px; }
+.stats-card.primary .label { color: rgba(255,255,255,0.8); }
+
+.stats-card .value { font-size: 2rem; font-weight: 700; letter-spacing: -0.03em; }
+
+/* --- 图表与内容墙 --- */
+.visual-row {
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  gap: 24px;
+}
+
+.chart-card {
+  padding: 32px;
+  border-radius: var(--radius-xl);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+.card-header h3 { font-size: 1.25rem; font-weight: 700; color: var(--text-primary); }
+
+/* --- 动态转场与动画 --- */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(24px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.animate-fade-in {
+  animation: fadeInUp 0.8s var(--ease-damping);
+}
+
+/* --- Element Plus 深度定制 --- */
+.el-menu { border: none !important; }
+.el-menu-item {
+  height: 52px !important;
+  margin: 4px 16px !important;
+  border-radius: 12px !important;
+  color: var(--text-secondary) !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+.el-menu-item.is-active {
+  background: rgba(0, 122, 255, 0.08) !important;
+  color: var(--primary-neon) !important;
+  font-weight: 700 !important;
+}
+
+.el-menu-item:hover { background: rgba(0, 0, 0, 0.02) !important; }
+
+/* 按钮组 */
+.el-button {
+  border-radius: 12px !important;
+  font-weight: 600 !important;
+  padding: 12px 20px !important;
+  transition: all 0.3s var(--ease-damping) !important;
+}
+
+.el-button--primary {
+  background: var(--primary-gradient) !important;
+  border: none !important;
+  box-shadow: 0 4px 12px rgba(0, 122, 255, 0.2);
+}
+
+.el-button--primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 122, 255, 0.35) !important;
+}
+
+/* 表格定制 */
+.el-table {
+  background: transparent !important;
+  --el-table-header-bg-color: transparent !important;
+  --el-table-tr-bg-color: transparent !important;
+}
+
+.el-table th { font-weight: 700 !important; color: var(--text-primary) !important; }
+.el-table__row:hover td { background: rgba(0, 0, 0, 0.01) !important; }
+
+/* 响应式适配 */
+@media (max-width: 1200px) {
+  .visual-row { grid-template-columns: 1fr; }
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  .main-content { padding: 32px; }
+}
+
+@media (max-width: 768px) {
+  .stats-row { grid-template-columns: 1fr; }
+  .sidebar-fixed { width: 0; display: none; }
+}
